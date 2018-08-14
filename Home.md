@@ -280,6 +280,8 @@ exchange_ha_prod_hk/api/ws/v1/market/tickers/BTC_USD
 ## Contact US
 
 ```
-You can contact us if you have API questions at the QQ account：472488338,  Attach the following description with the join application：API+$CoinsuperAccountNumber
+You can join the following API communication groups with comment of API + your coinsuper account email:
+1.QQ group 472488338 
+2.Telegram group https://t.me/joinchat/HEgiSxBKVx6nwQ33otJ3Zg
 ```
 
