@@ -35,6 +35,7 @@ Update Log
 1. Base endpoint server name and port：
    host:mqtt.coinsuper.com
    port:1883
+   (When you dev with Javascript,you should use host:apiwss.coinsuper.com,port:443,isSSL:true)
 2. Client Signature：
    Each message will have a unique signature. You must follow the rules below in order to obtain any data from this Websocket feed.
    Signature generation method：clientId = md5(access_key) + md5(email) + md5(topic)
