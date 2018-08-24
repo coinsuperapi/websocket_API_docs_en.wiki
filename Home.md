@@ -33,14 +33,17 @@ Update Log
 
 ```
 1. Base endpoint server name and port：
-   host:apimqtt.coinsuper.com
+   host:mqtt.coinsuper.com
    port:1883
-   (Notice:Please use apiwss.coinsuper.com as host, 443 as port and true as isSSL in Javascript)
 2. Client Signature：
    Each message will have a unique signature. You must follow the rules below in order to obtain any data from this Websocket feed.
-   Signature generation method：md5(access_key) + md5(email) + md5(topic)
+   Signature generation method：clientId = md5(access_key) + md5(email) + md5(topic)
    That is to say, the signature is the spliced combination of the md5 hashes of the user's access key, user's email address and query topic.
-3. Topic:
+3. userName:
+   api_subscriber
+4. userCode:
+   da65be18f44b33b69603c39fd03ddf49
+5. Topic:
    topic=$env$subTopic
    Where the $env=exchange_ha_prod_hk，"$subTopic"s are described below.
 ```
