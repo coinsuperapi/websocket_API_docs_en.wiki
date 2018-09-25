@@ -162,8 +162,9 @@ $env/api/ws/v1/market/orderBook/$topicSymbol/$step
 | limitSize  | Maximum Push Orders                      |
 | asks       | Ask Data (JSON Array)                    |
 | bids       | Bid Data (JSON Array)                    |
-| limitPrice | Price Limit. this number is accurate to 8 decimal points. For fiat, this is accurate to 2 decimal points. |
+| limitPrice | Price Limit. This number is accurate to 8 decimal points. For fiat, this is accurate to 2 decimal points. |
 | quantity   | Quantity. This number is accurate to 4 decimal points |
+| amount     | Amount. This number is accurate to 8 decimal points. For fiat, this is accurate to 2 decimal points. |
 
  Topic Sample： 
 
