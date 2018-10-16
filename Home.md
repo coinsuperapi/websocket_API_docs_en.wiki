@@ -111,7 +111,7 @@ $env/api/ws/v1/market/depth/$topicSymbol
 | bids         | Bid Data (JSON Array)                    |
 | price        | Price                                    |
 | quantity     | Quantity                                 |
-| stepValue    | Stride (Default value is null and this can be mostly ignored) |
+| stepValue    | This field will be removed. Please ignore it.  |
 
  Topic Sample： 
 
@@ -164,7 +164,7 @@ $env/api/ws/v1/market/orderBook/$topicSymbol/$step
 | bids       | Bid Data (JSON Array)                    |
 | limitPrice | Price Limit. This number is accurate to 8 decimal points. For fiat, this is accurate to 2 decimal points. |
 | quantity   | Quantity. This number is accurate to 4 decimal points |
-| amount     | Amount. This number is accurate to 8 decimal points. For fiat, this is accurate to 2 decimal points. |
+| amount     | This field will be removed. Please ignore it. |
 
  Topic Sample： 
 
