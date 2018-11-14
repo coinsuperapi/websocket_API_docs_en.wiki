@@ -236,7 +236,7 @@ exchange_ha_prod_hk/api/ws/v1/market/kline/BTC_USD/60000
 
  Function Definition: 
 
-Request the latest transaction data (up to 20 entries)
+Request the latest transaction data (up to 50 entries)
 
  Topic: 
 
