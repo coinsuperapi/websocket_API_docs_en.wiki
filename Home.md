@@ -10,11 +10,11 @@ This is a websocket API provided by Coinsuper for external developers.
 
 Update Log
 
-| Version   | Time     | Description                  | Author  |
-| --------- | -------- | ---------------------------- | ------- |
-| v1.0.0(β) | 20180726 | Created Document             | liyong  |
-| v1.0.0(β) | 20180807 | Translated Document          | joelchi |
-| v1.0.1(β) | 20180809 | Changed Server Host and Port | liyong  |
+| Version   | Time     | Description                              | Author |
+| --------- | -------- | ---------------------------------------- | ------ |
+| v1.0.0(β) | 20180726 | Created Document                         | liyong |
+| v1.0.1(β) | 20180809 | Changed Server Host and Port             | liyong |
+| v1.0.2(β) | 20181107 | Add user private data subscription feature | liyong |
 
 ------
 
@@ -31,6 +31,8 @@ Update Log
 
 #### Websocket Connection Instructions
 
+##### 1.Public Quote Topic Parameters
+
 ```
 1. Base endpoint server name and port：
    host:mqtt.coinsuper.com
@@ -44,6 +46,27 @@ Update Log
    api_subscriber
 4. userCode:
    da65be18f44b33b69603c39fd03ddf49
+5. Topic:
+   topic=$env$subTopic
+   Where the $env=exchange_ha_prod_hk，"$subTopic"s are described below.
+```
+
+##### 2.Private Data Topic Parameters
+
+```
+1. Base endpoint server name and port：
+   host:apimqtt.coinsuper.com
+   port:1883
+   (When you dev with Javascript,you should use host:apiwss.coinsuper.com,port:443,isSSL:true)
+2. Client Signature：
+   clientId = $access_key
+   (1. “$access_key” is the access_key a user get after enabling API access; 2. One clientId can only be used for one link, which in turn connects to multiple topics. )
+3. userName:
+   userName = api_private
+   (“api_private” is a fixed value)
+4. userCode:
+   userCode=$email+","+$timeStamp+","+$sign
+  ($sign=md5($access_key+","+$secret_key+","+$email+","+$timeStamp)，$email is the user account email address; $timeStamp is the timestamp in millisecond; $secret_key is the secret_key a user get after enabling API access.) 
 5. Topic:
    topic=$env$subTopic
    Where the $env=exchange_ha_prod_hk，"$subTopic"s are described below.
@@ -111,7 +134,7 @@ $env/api/ws/v1/market/depth/$topicSymbol
 | bids         | Bid Data (JSON Array)                    |
 | price        | Price                                    |
 | quantity     | Quantity                                 |
-| stepValue    | This field will be removed. Please ignore it.  |
+| stepValue    | This field will be removed. Please ignore it. |
 
  Topic Sample： 
 
@@ -276,6 +299,142 @@ exchange_ha_prod_hk/api/ws/v1/market/tickers/BTC_USD
 
 ```
 [{"symbol":"BTC/USD","price":"6089.34","quantity":"0.4337","action":"BUY","timestamp":1532623321348},{"symbol":"BTC/USD","price":"6088.84","quantity":"0.0010","action":"BUY","timestamp":1532607467417},{"symbol":"BTC/USD","price":"6088.84","quantity":"0.2197","action":"SELL","timestamp":1532606712073},{"symbol":"BTC/USD","price":"6311.06","quantity":"0.1760","action":"BUY","timestamp":1532590562930},{"symbol":"BTC/USD","price":"6311.06","quantity":"0.0010","action":"SELL","timestamp":1532590547420},{"symbol":"BTC/USD","price":"6311.50","quantity":"0.8951","action":"SELL","timestamp":1532587958810},{"symbol":"BTC/USD","price":"6314.70","quantity":"0.0158","action":"SELL","timestamp":1532398791628},{"symbol":"BTC/USD","price":"6674.89","quantity":"0.0008","action":"SELL","timestamp":1532090050033},{"symbol":"BTC/USD","price":"6674.89","quantity":"0.0801","action":"SELL","timestamp":1531987659236},{"symbol":"BTC/USD","price":"6674.87","quantity":"0.2954","action":"SELL","timestamp":1531987655248},{"symbol":"BTC/USD","price":"6674.85","quantity":"0.1632","action":"SELL","timestamp":1531987653252},{"symbol":"BTC/USD","price":"6674.83","quantity":"0.1153","action":"SELL","timestamp":1531987651953},{"symbol":"BTC/USD","price":"6674.80","quantity":"0.2112","action":"SELL","timestamp":1531987651001},{"symbol":"BTC/USD","price":"6674.74","quantity":"0.2580","action":"SELL","timestamp":1531987646413},{"symbol":"BTC/USD","price":"6674.72","quantity":"0.1417","action":"SELL","timestamp":1531987643644},{"symbol":"BTC/USD","price":"6674.67","quantity":"0.2332","action":"SELL","timestamp":1531987642840},{"symbol":"BTC/USD","price":"6674.61","quantity":"0.1909","action":"BUY","timestamp":1531987599048},{"symbol":"BTC/USD","price":"6674.56","quantity":"0.1510","action":"BUY","timestamp":1531987571826},{"symbol":"BTC/USD","price":"6674.56","quantity":"0.0946","action":"BUY","timestamp":1531118165770},{"symbol":"BTC/USD","price":"6674.49","quantity":"0.1612","action":"BUY","timestamp":1531118165685}]
+```
+
+#### 2.Private Data
+
+##### 2.1 Change of Asset in User Account
+
+ Function Definition: 
+
+Connect to asset data after change of account info. In order to ensure the security of funds information, the asset change push interface needs to be approved after the official API technology group application is approved. (Please note: omission or duplication of "Push" data may occur under this topic)
+
+ Topic: 
+
+```
+$env/api/ws/personal/v1/asset/change/$email
+```
+
+ Topic Parameters: 
+
+| Name  | Mandatory | Description                |
+| ----- | --------- | -------------------------- |
+| email | Yes       | User Account Email Address |
+
+ Data Parameters: 
+
+| Name      | Description                |
+| --------- | -------------------------- |
+| userNo    | User Number ID             |
+| email     | User Account Email Address |
+| total     | Total Balance              |
+| available | Available Balance          |
+| currency  | Asset Type                 |
+| utcUpdate | Time Of Update             |
+| timestamp | Time Of Query              |
+
+ Topic Sample： 
+
+```
+exchange_ha_prod_hk/api/ws/personal/v1/asset/change/demouser@demo.domain
+```
+
+ Data Sample: 
+
+```
+{"asset":[{"available":0.738763122563248000000000000000,"currency":"BTC","total":1.306763122563248000000000000000,"utcUpdate":1542786801575},{"available":3226.058257880000000000000000000000,"currency":"USD","total":3226.058257880000000000000000000000,"utcUpdate":1542786801518}],"email":"demouser@demo.domain","timestamp":1542786802283,"userNo":"1600000000000000000"}
+```
+
+##### 2.2 Change of Order Status
+
+ Function Definition: 
+
+Connect to the data of order status changes (currently only connectable to pushes of order creation and order withdrawal. Please note: omission or duplication of "Push" data may occur under this topic)
+
+ Topic: 
+
+```
+$env/ws/personal/v1/order/change/$email
+```
+
+ Topic Parameters: 
+
+| Name  | Mandatory | Description                |
+| ----- | --------- | -------------------------- |
+| email | Yes       | User Account Email Address |
+
+ Data Parameters: 
+
+| Name              | Description                              |
+| ----------------- | ---------------------------------------- |
+| symbol            | Transaction Pair                         |
+| orderNo           | Transaction Pair                         |
+| quantity          | Order Quantity                           |
+| quantityRemaining | Remaining Quantity                       |
+| priceLimit        | Order Price                              |
+| action            | Order Type SELL-Sell, BUY-Buy            |
+| priceAverage      | Average Transaction Price                |
+| amount            | Order Amount                             |
+| amountRemaining   | Remaining Amount                         |
+| fee               | Transaction Fee                          |
+| state             | Order Status NEW: CreatedCANCEL: Cancelled |
+| utcCreate         | Time Of Create                           |
+| utcUpdate         | Time Of Update                           |
+
+ Topic Sample： 
+
+```
+exchange_ha_prod_hk/ws/personal/v1/order/change/demouser@demo.domain
+```
+
+ Data Sample: 
+
+```
+{"action":"SELL","amount":"0.00000000","amountRemaining":"0.00000000","fee":"0.00004200","orderNo":"1616391691960328193","orderType":"MKT","priceAverage":"1234.56000000","priceLimit":"1234.56000000","quantity":"100.00000000","quantityRemaining":"99.97894000","state":"CANCEL","symbol":"ETC/BTC","utcCreate":"1541511242411","utcUpdate":"1541511806925"}
+```
+
+##### 2.3 Change of Order Transaction
+
+ Function Definition: 
+
+Connect to transaction data(Please note: omission or duplication of "Push" data may occur under this topic)
+
+ Topic: 
+
+```
+$env/ws/personal/v1/trade/change/$email
+```
+
+ Topic Parameters: 
+
+| Name  | Mandatory | Description                |
+| ----- | --------- | -------------------------- |
+| email | Yes       | User Account Email Address |
+
+ Data Parameters: 
+
+| Name      | Description                              |
+| --------- | ---------------------------------------- |
+| dealNo    | Transaction Number ID                    |
+| orderNo   | Order Number ID                          |
+| orderType | Order Sub-type  MKT-Market Price,LMT-Limit Price |
+| symbol    | Transaction Pair                         |
+| matchType | Transaction Type: MAKER-Passive Match，TAKER-Active Match |
+| utcDeal   | Transaction Timestamp                    |
+| quantity  | Transaction Volume                       |
+| price     | Transaction Price                        |
+| action    | Order Type SELL-Sell, BUY-Buy            |
+
+ Topic Sample： 
+
+```
+exchange_ha_prod_hk/ws/personal/v1/trade/change/demouser@demo.domain
+```
+
+ Data Sample: 
+
+```
+{"action":"BUY","dealNo":"1616392748072460289","matchType":"TAKER","orderNo":"1616392747273428993","orderType":"MKT","price":"1234.56000000","quantity":"0.00081000","symbol":"ETC/BTC","utcDeal":"1541512249094"}
 ```
 
 
